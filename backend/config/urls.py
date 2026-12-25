@@ -18,8 +18,10 @@ urlpatterns = [
     # Phase 2: Authentication, User Profiles & Organizations
     path("api/auth/", include("accounts.urls")),
     path("api/organizations/", include("organizations.urls")),
-    # Phase 3+: Categories, Resources, Requests, Exchanges,
-    # Matching, Wishlist, Reviews, Notifications, Analytics, and Reports routes
+    # Phase 3: Categories & Resources
+    path("api/categories/", include("categories.urls")),
+    path("api/resources/", include("resources.urls")),
+    # Phase 4+: Requests, Exchanges, Matching, Wishlist, Reviews, Notifications, Analytics, Reports
 ]
 
 if settings.DEBUG:

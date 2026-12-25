@@ -1,62 +1,31 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   ArrowRight,
-  CheckCircle2,
-  Database,
-  Layers,
-  Leaf,
-  RefreshCw,
-  Server,
-  ShieldCheck,
+  Compass,
+  Plus,
   Sparkles,
-  XCircle,
 } from 'lucide-react';
-import { checkApiHealth } from '../api/client';
+import { fetchCategories, fetchFeaturedResources } from '../api/resources';
+import ResourceCard from '../components/ResourceCard';
 import { useAuth } from '../context/AuthContext';
-
-const MODULES = [
-  { name: 'Auth & Role Profiles', status: 'Live — Phase 2', icon: ShieldCheck },
-  { name: 'Resource Marketplace & CRUD', status: 'Phase 3', icon: Layers },
-  { name: 'Smart Discovery & Location', status: 'Phase 4', icon: Sparkles },
-  { name: 'Intelligent Matching Engine', status: 'Phase 5', icon: Activity },
-  { name: 'Exchanges & Inventory Locks', status: 'Phase 6', icon: RefreshCw },
-  { name: 'Sustainability Analytics', status: 'Phase 8', icon: Leaf },
-];
+import { getCategoryIcon } from '../utils/resourceMeta';
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
-  const [health, setHealth] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  async function fetchHealth() {
-    setLoading(true);
-    setError('');
-    try {
-      const result = await checkApiHealth();
-      setHealth(result.data);
-    } catch (err) {
-      setHealth(null);
-      setError(
-        err.message || 'Could not reach the Django backend at http://127.0.0.1:8000.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [categories, setCategories] = useState([]);
+  const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
-    fetchHealth();
+    fetchCategories().then(setCategories).catch(() => {});
+    fetchFeaturedResources().then(setFeatured).catch(() => {});
   }, []);
-
-  const dbConnected = health?.database?.status === 'connected';
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-14">
+      {/* Hero Section */}
       <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-8">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#E6EFE9] px-3.5 py-1.5 text-xs font-semibold text-[#2E7D5B]">
             <Sparkles className="h-3.5 w-3.5" />
             Intelligent Unused Resource Exchange Platform
@@ -67,152 +36,121 @@ export default function HomePage() {
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5B6B63] sm:text-lg">
             Connecting individuals, students, colleges, startups, workshops, and NGOs
             to exchange, borrow, donate, and repurpose unused resources through
-            intelligent rule-based matching and circular economy analytics.
+            intelligent matching and circular economy analytics.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              to="/resources"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1B4D3A]"
+            >
+              <Compass className="h-4 w-4" />
+              Explore Resources
+            </Link>
             {isAuthenticated ? (
               <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1B4D3A]"
+                to="/resources/new"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0D5] bg-white px-5 py-3 text-sm font-semibold text-[#12372A] transition hover:bg-[#E6EFE9]"
               >
-                Go to Dashboard
-                <ArrowRight className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
+                List Unused Resource
               </Link>
             ) : (
-              <>
-                <Link
-                  to="/register"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1B4D3A]"
-                >
-                  Create Free Account
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0D5] bg-white px-5 py-3 text-sm font-semibold text-[#12372A] transition hover:bg-[#E6EFE9]"
-                >
-                  Sign In
-                </Link>
-              </>
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0D5] bg-white px-5 py-3 text-sm font-semibold text-[#12372A] transition hover:bg-[#E6EFE9]"
+              >
+                Join ReUseLoop Free
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             )}
-            <a
-              href="http://127.0.0.1:8000/api/docs/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0D5] bg-white px-5 py-3 text-sm font-semibold text-[#12372A] transition hover:bg-[#E6EFE9]"
-            >
-              API Docs
-            </a>
           </div>
         </div>
-
-        {/* Live System Diagnostics Card */}
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-4">
           <div className="rounded-2xl border border-[#CFE0D5] bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#12372A]">
-                System Connectivity
-              </h2>
-              <button
-                type="button"
-                onClick={fetchHealth}
-                disabled={loading}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-[#2E7D5B] hover:bg-[#E6EFE9]"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              <div className="flex items-start justify-between rounded-xl bg-[#F6F8F5] p-3.5">
-                <div className="flex items-center gap-3">
-                  <Server className="h-5 w-5 text-[#2E7D5B]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F2924]">
-                      Django REST API
-                    </p>
-                    <p className="text-xs text-[#5B6B63]">
-                      {loading
-                        ? 'Checking /api/health/...'
-                        : health
-                          ? `v${health.version} (Django ${health.django_version})`
-                          : 'Backend unreachable'}
-                    </p>
-                  </div>
-                </div>
-                {loading ? (
-                  <RefreshCw className="h-5 w-5 animate-spin text-[#5B6B63]" />
-                ) : health ? (
-                  <CheckCircle2 className="h-5 w-5 text-[#2E7D5B]" />
-                ) : (
-                  <XCircle className="h-5 w-5 text-red-600" />
-                )}
-              </div>
-
-              <div className="flex items-start justify-between rounded-xl bg-[#F6F8F5] p-3.5">
-                <div className="flex items-center gap-3">
-                  <Database className="h-5 w-5 text-[#2E7D5B]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F2924]">
-                      MySQL Database
-                    </p>
-                    <p className="text-xs text-[#5B6B63]">
-                      {loading
-                        ? 'Testing database cursor...'
-                        : dbConnected
-                          ? 'Connected (utf8mb4, strict mode)'
-                          : health?.database?.detail || 'Configure credentials in backend/.env'}
-                    </p>
-                  </div>
-                </div>
-                {loading ? (
-                  <RefreshCw className="h-5 w-5 animate-spin text-[#5B6B63]" />
-                ) : dbConnected ? (
-                  <CheckCircle2 className="h-5 w-5 text-[#2E7D5B]" />
-                ) : (
-                  <XCircle className="h-5 w-5 text-amber-600" />
-                )}
-              </div>
-            </div>
-
-            {error && (
-              <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                {error}
-              </p>
-            )}
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#2E7D5B]">
+              Why ReUseLoop
+            </p>
+            <ul className="mt-4 space-y-3 text-sm text-[#1F2924]">
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#84CC16]" />
+                Donate, borrow, rent, swap, or transfer surplus resources safely.
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#84CC16]" />
+                12 structured categories covering electronics, wood, lab gear, and more.
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#84CC16]" />
+                Private pickup addresses stay protected until exchanges are approved.
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="mt-14">
-        <h2 className="text-lg font-bold text-[#12372A]">Platform Architecture</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {MODULES.map((mod) => {
-            const Icon = mod.icon;
-            const isLive = mod.status.startsWith('Live');
-            return (
-              <div
-                key={mod.name}
-                className="flex items-center gap-4 rounded-2xl border border-[#CFE0D5] bg-white p-5"
-              >
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    isLive ? 'bg-[#12372A] text-[#84CC16]' : 'bg-[#E6EFE9] text-[#2E7D5B]'
-                  }`}
+      {/* Browse Categories */}
+      {categories.length > 0 && (
+        <section className="mt-14">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-[#12372A]">Browse Categories</h2>
+            <Link
+              to="/resources"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#2E7D5B] hover:underline"
+            >
+              View all
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {categories.map((cat) => {
+              const Icon = getCategoryIcon(cat.icon_name);
+              return (
+                <Link
+                  key={cat.id}
+                  to={`/resources?category=${cat.id}`}
+                  className="flex items-center gap-3.5 rounded-2xl border border-[#CFE0D5] bg-white p-4 transition hover:border-[#2E7D5B] hover:shadow-sm"
                 >
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#1F2924]">{mod.name}</p>
-                  <p className={`text-xs ${isLive ? 'font-semibold text-[#2E7D5B]' : 'text-[#5B6B63]'}`}>
-                    {mod.status}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6EFE9] text-[#2E7D5B]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#12372A]">{cat.name}</p>
+                    <p className="text-xs text-[#5B6B63]">
+                      {cat.resource_count || 0} available
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Featured / Recent Resources */}
+      <section className="mt-14">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-[#12372A]">Featured &amp; Recent Resources</h2>
+          <Link
+            to="/resources"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#2E7D5B] hover:underline"
+          >
+            Explore marketplace
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
+        {featured.length === 0 ? (
+          <div className="mt-5 rounded-2xl border border-dashed border-[#CFE0D5] bg-white p-10 text-center">
+            <p className="text-sm text-[#5B6B63]">
+              No resources published yet. Sign in and list your first unused resource!
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((item) => (
+              <ResourceCard key={item.id} resource={item} />
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );

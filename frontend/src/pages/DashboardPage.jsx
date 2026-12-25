@@ -103,26 +103,44 @@ export default function DashboardPage() {
         </section>
       )}
 
-      {/* Next Phases Notice */}
-      <section className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#CFE0D5] bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6EFE9] text-[#2E7D5B]">
+      {/* Quick Actions */}
+      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Link
+          to="/resources/new"
+          className="rounded-2xl border border-[#CFE0D5] bg-white p-6 transition hover:border-[#2E7D5B] hover:shadow-sm"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#12372A] text-[#84CC16]">
             <Layers className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-[#12372A]">Resource Listings (Phase 3)</h3>
+          <h3 className="mt-4 text-base font-bold text-[#12372A]">Add a Resource</h3>
           <p className="mt-1 text-sm text-[#5B6B63]">
             Publish unused items with multiple photographs, categories, quantities, and sharing types.
           </p>
-        </div>
-        <div className="rounded-2xl border border-[#CFE0D5] bg-white p-6">
+        </Link>
+        <Link
+          to="/my-resources"
+          className="rounded-2xl border border-[#CFE0D5] bg-white p-6 transition hover:border-[#2E7D5B] hover:shadow-sm"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6EFE9] text-[#2E7D5B]">
+            <ArrowRight className="h-5 w-5" />
+          </div>
+          <h3 className="mt-4 text-base font-bold text-[#12372A]">My Resources</h3>
+          <p className="mt-1 text-sm text-[#5B6B63]">
+            Manage your active inventory, update stock availability, and review listing status.
+          </p>
+        </Link>
+        <Link
+          to="/resources"
+          className="rounded-2xl border border-[#CFE0D5] bg-white p-6 transition hover:border-[#2E7D5B] hover:shadow-sm"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6EFE9] text-[#2E7D5B]">
             <Sparkles className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-[#12372A]">Smart Matching (Phase 5)</h3>
+          <h3 className="mt-4 text-base font-bold text-[#12372A]">Explore Marketplace</h3>
           <p className="mt-1 text-sm text-[#5B6B63]">
-            Automatically match available resources with requests based on category, location, quantity, and budget.
+            Browse reusable items across 12 categories and filter by condition, sharing type, and price.
           </p>
-        </div>
+        </Link>
       </section>
     </main>
   );

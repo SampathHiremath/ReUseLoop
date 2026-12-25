@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
+  Compass,
   LayoutDashboard,
   Leaf,
   LogOut,
   Menu,
+  Package,
   User,
   X,
 } from 'lucide-react';
@@ -55,8 +57,22 @@ export default function Navbar() {
           >
             Home
           </Link>
+          <Link
+            to="/resources"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/resources')}`}
+          >
+            <Compass className="h-4 w-4" />
+            Explore
+          </Link>
           {isAuthenticated ? (
             <>
+              <Link
+                to="/my-resources"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/my-resources')}`}
+              >
+                <Package className="h-4 w-4" />
+                My Resources
+              </Link>
               <Link
                 to="/dashboard"
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/dashboard')}`}
@@ -125,8 +141,14 @@ export default function Navbar() {
             <Link to="/" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#1F2924] hover:bg-[#E6EFE9]">
               Home
             </Link>
+            <Link to="/resources" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#1F2924] hover:bg-[#E6EFE9]">
+              Explore Resources
+            </Link>
             {isAuthenticated ? (
               <>
+                <Link to="/my-resources" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#1F2924] hover:bg-[#E6EFE9]">
+                  My Resources
+                </Link>
                 <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-[#1F2924] hover:bg-[#E6EFE9]">
                   Dashboard
                 </Link>
