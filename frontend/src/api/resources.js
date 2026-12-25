@@ -15,6 +15,11 @@ export async function fetchFeaturedResources() {
   return data;
 }
 
+export async function fetchResourceLocations() {
+  const { data } = await apiClient.get('/resources/locations/');
+  return data;
+}
+
 export async function fetchMyResources(params = {}) {
   const { data } = await apiClient.get('/resources/mine/', { params });
   return data;

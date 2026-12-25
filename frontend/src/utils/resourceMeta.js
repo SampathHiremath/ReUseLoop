@@ -87,7 +87,7 @@ export function formatPriceLabel(resource) {
 export function getSharingBadgeClass(sharingType) {
   switch (sharingType) {
     case 'free_donation':
-      return 'bg-[#E6EFE9] text-[#12372A]';
+      return 'bg-sage text-forest';
     case 'borrow':
       return 'bg-sky-50 text-sky-800';
     case 'rental':
@@ -103,7 +103,7 @@ export function getStatusBadgeClass(status) {
   switch (status) {
     case 'approved':
     case 'available':
-      return 'bg-[#E6EFE9] text-[#2E7D5B]';
+      return 'bg-sage text-emerald-brand';
     case 'pending_review':
     case 'reserved':
       return 'bg-amber-50 text-amber-700';

@@ -80,10 +80,10 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-12">
-      <div className="rounded-2xl border border-[#CFE0D5] bg-white p-8 shadow-sm">
+      <div className="rounded-2xl border border-sage-border bg-white p-8 shadow-sm">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-[#12372A]">Create Your ReUseLoop Account</h1>
-          <p className="mt-1 text-sm text-[#5B6B63]">
+          <h1 className="text-2xl font-bold text-forest">Create Your ReUseLoop Account</h1>
+          <p className="mt-1 text-sm text-muted">
             Join as an individual or register your college, NGO, startup, workshop, or company.
           </p>
         </div>
@@ -97,15 +97,15 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
           {/* Account Type Selector */}
           <div>
-            <p className="mb-2 text-sm font-semibold text-[#1F2924]">Account Type</p>
+            <p className="mb-2 text-sm font-semibold text-charcoal">Account Type</p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setValue('account_type', 'individual')}
                 className={`flex items-center gap-3 rounded-xl border p-4 text-left transition ${
                   accountType === 'individual'
-                    ? 'border-[#12372A] bg-[#E6EFE9] text-[#12372A]'
-                    : 'border-[#CFE0D5] bg-white text-[#5B6B63] hover:bg-[#F6F8F5]'
+                    ? 'border-forest bg-sage text-forest'
+                    : 'border-sage-border bg-white text-muted hover:bg-canvas'
                 }`}
               >
                 <User className="h-5 w-5 shrink-0" />
@@ -119,8 +119,8 @@ export default function RegisterPage() {
                 onClick={() => setValue('account_type', 'organization')}
                 className={`flex items-center gap-3 rounded-xl border p-4 text-left transition ${
                   accountType === 'organization'
-                    ? 'border-[#12372A] bg-[#E6EFE9] text-[#12372A]'
-                    : 'border-[#CFE0D5] bg-white text-[#5B6B63] hover:bg-[#F6F8F5]'
+                    ? 'border-forest bg-sage text-forest'
+                    : 'border-sage-border bg-white text-muted hover:bg-canvas'
                 }`}
               >
                 <Building2 className="h-5 w-5 shrink-0" />
@@ -134,12 +134,12 @@ export default function RegisterPage() {
 
           {accountType === 'individual' ? (
             <div>
-              <label htmlFor="preferred_role" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="preferred_role" className="block text-sm font-medium text-charcoal">
                 Primary Activity
               </label>
               <select
                 id="preferred_role"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 {...register('preferred_role')}
               >
                 <option value="provider">Resource Provider (I have unused resources to share)</option>
@@ -147,15 +147,15 @@ export default function RegisterPage() {
               </select>
             </div>
           ) : (
-            <div className="grid gap-4 rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] p-4 sm:grid-cols-2">
+            <div className="grid gap-4 rounded-xl border border-sage-border bg-canvas p-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="organization_name" className="block text-sm font-medium text-[#1F2924]">
+                <label htmlFor="organization_name" className="block text-sm font-medium text-charcoal">
                   Organization Name *
                 </label>
                 <input
                   id="organization_name"
                   type="text"
-                  className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B]"
+                  className="mt-1.5 w-full rounded-xl border border-sage-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand"
                   placeholder="e.g., GreenLab Makerspace"
                   {...register('organization_name', {
                     validate: (v) =>
@@ -167,12 +167,12 @@ export default function RegisterPage() {
                 )}
               </div>
               <div>
-                <label htmlFor="organization_type" className="block text-sm font-medium text-[#1F2924]">
+                <label htmlFor="organization_type" className="block text-sm font-medium text-charcoal">
                   Organization Type *
                 </label>
                 <select
                   id="organization_type"
-                  className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B]"
+                  className="mt-1.5 w-full rounded-xl border border-sage-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand"
                   {...register('organization_type')}
                 >
                   {ORG_TYPES.map((t) => (
@@ -188,13 +188,13 @@ export default function RegisterPage() {
           {/* Personal & Contact Info */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="full_name" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="full_name" className="block text-sm font-medium text-charcoal">
                 Full Name *
               </label>
               <input
                 id="full_name"
                 type="text"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="Your full name"
                 {...register('full_name', { required: 'Full name is required.' })}
               />
@@ -204,13 +204,13 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="phone_number" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="phone_number" className="block text-sm font-medium text-charcoal">
                 Phone Number
               </label>
               <input
                 id="phone_number"
                 type="tel"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="+91 98765 43210"
                 {...register('phone_number')}
               />
@@ -218,14 +218,14 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[#1F2924]">
+            <label htmlFor="email" className="block text-sm font-medium text-charcoal">
               Email Address *
             </label>
             <input
               id="email"
               type="email"
               autoComplete="email"
-              className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
               placeholder="name@domain.com"
               {...register('email', {
                 required: 'Email address is required.',
@@ -243,49 +243,49 @@ export default function RegisterPage() {
           {/* Location */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="city" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="city" className="block text-sm font-medium text-charcoal">
                 City
               </label>
               <input
                 id="city"
                 type="text"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="e.g., Bengaluru"
                 {...register('city')}
               />
             </div>
             <div>
-              <label htmlFor="state" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="state" className="block text-sm font-medium text-charcoal">
                 State
               </label>
               <input
                 id="state"
                 type="text"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="e.g., Karnataka"
                 {...register('state')}
               />
             </div>
             <div>
-              <label htmlFor="district" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="district" className="block text-sm font-medium text-charcoal">
                 District
               </label>
               <input
                 id="district"
                 type="text"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="District"
                 {...register('district')}
               />
             </div>
             <div>
-              <label htmlFor="postal_code" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="postal_code" className="block text-sm font-medium text-charcoal">
                 Postal Code
               </label>
               <input
                 id="postal_code"
                 type="text"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="560001"
                 {...register('postal_code')}
               />
@@ -295,7 +295,7 @@ export default function RegisterPage() {
           {/* Password */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="password" className="block text-sm font-medium text-charcoal">
                 Password *
               </label>
               <div className="relative mt-1.5">
@@ -303,7 +303,7 @@ export default function RegisterPage() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  className="w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                  className="w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 pr-10 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                   placeholder="Min. 8 characters"
                   {...register('password', {
                     required: 'Password is required.',
@@ -313,7 +313,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-[#5B6B63]"
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -325,14 +325,14 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="confirm_password" className="block text-sm font-medium text-[#1F2924]">
+              <label htmlFor="confirm_password" className="block text-sm font-medium text-charcoal">
                 Confirm Password *
               </label>
               <input
                 id="confirm_password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+                className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white"
                 placeholder="Repeat password"
                 {...register('confirm_password', {
                   required: 'Please confirm your password.',
@@ -348,16 +348,16 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#12372A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1B4D3A] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white transition hover:bg-forest-light disabled:opacity-60"
           >
             <UserPlus className="h-4 w-4" />
             {isSubmitting ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#5B6B63]">
+        <p className="mt-6 text-center text-sm text-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-[#2E7D5B] hover:underline">
+          <Link to="/login" className="font-semibold text-emerald-brand hover:underline">
             Sign in
           </Link>
         </p>

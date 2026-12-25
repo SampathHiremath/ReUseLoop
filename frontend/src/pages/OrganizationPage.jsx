@@ -109,8 +109,8 @@ export default function OrganizationPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-[#5B6B63]">
-        <RefreshCw className="h-4 w-4 animate-spin text-[#2E7D5B]" />
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-muted">
+        <RefreshCw className="h-4 w-4 animate-spin text-emerald-brand" />
         Loading organization...
       </div>
     );
@@ -119,9 +119,9 @@ export default function OrganizationPage() {
   if (!org) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-16 text-center">
-        <Building2 className="mx-auto h-10 w-10 text-[#2E7D5B]" />
-        <h1 className="mt-4 text-2xl font-bold text-[#12372A]">No Organization Linked</h1>
-        <p className="mt-2 text-sm text-[#5B6B63]">
+        <Building2 className="mx-auto h-10 w-10 text-emerald-brand" />
+        <h1 className="mt-4 text-2xl font-bold text-forest">No Organization Linked</h1>
+        <p className="mt-2 text-sm text-muted">
           Register an Organization account or ask an organization admin to add your email.
         </p>
       </main>
@@ -132,14 +132,14 @@ export default function OrganizationPage() {
     <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#12372A]">{org.name}</h1>
-          <p className="text-sm text-[#5B6B63]">
+          <h1 className="text-2xl font-bold text-forest">{org.name}</h1>
+          <p className="text-sm text-muted">
             {org.organization_type_display} &bull; Your role: {org.current_user_role}
           </p>
         </div>
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            org.is_verified ? 'bg-[#E6EFE9] text-[#2E7D5B]' : 'bg-amber-50 text-amber-700'
+            org.is_verified ? 'bg-sage text-emerald-brand' : 'bg-amber-50 text-amber-700'
           }`}
         >
           {org.is_verified ? 'Verified Organization' : 'Verification Pending'}
@@ -149,14 +149,14 @@ export default function OrganizationPage() {
       {/* Organization Profile Form */}
       <form
         onSubmit={handleSubmit(onSaveOrg)}
-        className="space-y-4 rounded-2xl border border-[#CFE0D5] bg-white p-6 shadow-sm"
+        className="space-y-4 rounded-2xl border border-sage-border bg-white p-6 shadow-sm"
       >
-        <h2 className="text-base font-bold text-[#12372A]">Organization Profile</h2>
+        <h2 className="text-base font-bold text-forest">Organization Profile</h2>
         {orgMsg.text && (
           <div
             className={`rounded-xl border p-3 text-sm ${
               orgMsg.type === 'success'
-                ? 'border-[#CFE0D5] bg-[#E6EFE9] text-[#12372A]'
+                ? 'border-sage-border bg-sage text-forest'
                 : 'border-red-200 bg-red-50 text-red-700'
             }`}
           >
@@ -166,52 +166,52 @@ export default function OrganizationPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-[#1F2924]">Organization Name</label>
+            <label className="block text-sm font-medium text-charcoal">Organization Name</label>
             <input
               type="text"
               disabled={!canManage}
-              className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+              className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
               {...register('name', { required: true })}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#1F2924]">
+            <label className="block text-sm font-medium text-charcoal">
               Registration Number (Private)
             </label>
             <input
               type="text"
               disabled={!canManage}
-              className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+              className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
               {...register('registration_number')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#1F2924]">Contact Email</label>
+            <label className="block text-sm font-medium text-charcoal">Contact Email</label>
             <input
               type="email"
               disabled={!canManage}
-              className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+              className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
               {...register('contact_email')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#1F2924]">Website</label>
+            <label className="block text-sm font-medium text-charcoal">Website</label>
             <input
               type="url"
               disabled={!canManage}
               placeholder="https://"
-              className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+              className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
               {...register('website')}
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#1F2924]">Description</label>
+          <label className="block text-sm font-medium text-charcoal">Description</label>
           <textarea
             rows={3}
             disabled={!canManage}
-            className="mt-1.5 w-full rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+            className="mt-1.5 w-full rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
             {...register('description')}
           />
         </div>
@@ -221,28 +221,28 @@ export default function OrganizationPage() {
             type="text"
             placeholder="City"
             disabled={!canManage}
-            className="rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+            className="rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
             {...register('city')}
           />
           <input
             type="text"
             placeholder="District"
             disabled={!canManage}
-            className="rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+            className="rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
             {...register('district')}
           />
           <input
             type="text"
             placeholder="State"
             disabled={!canManage}
-            className="rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+            className="rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
             {...register('state')}
           />
           <input
             type="text"
             placeholder="Postal Code"
             disabled={!canManage}
-            className="rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2.5 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white disabled:opacity-70"
+            className="rounded-xl border border-sage-border bg-canvas px-3.5 py-2.5 text-sm outline-none focus:border-emerald-brand focus:bg-white disabled:opacity-70"
             {...register('postal_code')}
           />
         </div>
@@ -252,7 +252,7 @@ export default function OrganizationPage() {
             <button
               type="submit"
               disabled={savingOrg}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B4D3A] disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-light disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {savingOrg ? 'Saving...' : 'Save Organization'}
@@ -262,9 +262,9 @@ export default function OrganizationPage() {
       </form>
 
       {/* Organization Members */}
-      <section className="space-y-4 rounded-2xl border border-[#CFE0D5] bg-white p-6 shadow-sm">
-        <h2 className="flex items-center gap-2 text-base font-bold text-[#12372A]">
-          <Users className="h-4 w-4 text-[#2E7D5B]" />
+      <section className="space-y-4 rounded-2xl border border-sage-border bg-white p-6 shadow-sm">
+        <h2 className="flex items-center gap-2 text-base font-bold text-forest">
+          <Users className="h-4 w-4 text-emerald-brand" />
           Members ({members.length})
         </h2>
 
@@ -272,7 +272,7 @@ export default function OrganizationPage() {
           <div
             className={`rounded-xl border p-3 text-sm ${
               memberMsg.type === 'success'
-                ? 'border-[#CFE0D5] bg-[#E6EFE9] text-[#12372A]'
+                ? 'border-sage-border bg-sage text-forest'
                 : 'border-red-200 bg-red-50 text-red-700'
             }`}
           >
@@ -285,11 +285,11 @@ export default function OrganizationPage() {
             <input
               type="email"
               placeholder="Registered user email"
-              className="min-w-[220px] flex-1 rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2 text-sm outline-none focus:border-[#2E7D5B] focus:bg-white"
+              className="min-w-[220px] flex-1 rounded-xl border border-sage-border bg-canvas px-3.5 py-2 text-sm outline-none focus:border-emerald-brand focus:bg-white"
               {...registerMember('email', { required: true })}
             />
             <select
-              className="rounded-xl border border-[#CFE0D5] bg-[#F6F8F5] px-3.5 py-2 text-sm outline-none focus:border-[#2E7D5B]"
+              className="rounded-xl border border-sage-border bg-canvas px-3.5 py-2 text-sm outline-none focus:border-emerald-brand"
               {...registerMember('role')}
             >
               <option value="member">Member</option>
@@ -298,7 +298,7 @@ export default function OrganizationPage() {
             <button
               type="submit"
               disabled={addingMember}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#12372A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1B4D3A] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-4 py-2 text-sm font-semibold text-white transition hover:bg-forest-light disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
               Add Member
@@ -306,15 +306,15 @@ export default function OrganizationPage() {
           </form>
         )}
 
-        <div className="divide-y divide-[#E6EFE9]">
+        <div className="divide-y divide-sage">
           {members.map((m) => (
             <div key={m.id} className="flex items-center justify-between py-3">
               <div>
-                <p className="text-sm font-semibold text-[#1F2924]">{m.user_name}</p>
-                <p className="text-xs text-[#5B6B63]">{m.user_email}</p>
+                <p className="text-sm font-semibold text-charcoal">{m.user_name}</p>
+                <p className="text-xs text-muted">{m.user_email}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-[#E6EFE9] px-2.5 py-0.5 text-xs font-semibold text-[#12372A]">
+                <span className="rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-forest">
                   {m.role_display}
                 </span>
                 {canManage && m.role !== 'owner' && (

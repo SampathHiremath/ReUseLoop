@@ -11,6 +11,8 @@ from rest_framework.response import Response
 from accounts.permissions import IsNotSuspended, IsPlatformAdmin
 from categories.models import ResourceCategory
 from categories.serializers import ResourceCategorySerializer
+from resources.filters import ResourceFilter
+from resources.geo import haversine_km, parse_coordinates
 from resources.models import MAX_IMAGES_PER_RESOURCE, Resource, ResourceImage
 from resources.permissions import (
     IsResourceOwnerOrReadOnly,
@@ -32,28 +34,84 @@ class ResourceViewSet(viewsets.ModelViewSet):
 
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = [
-        "category",
-        "condition",
-        "sharing_type",
-        "availability_status",
+    filterset_class = ResourceFilter
+    search_fields = [
+        "title",
+        "description",
+        "brand",
         "city",
         "district",
         "state",
-        "is_featured",
+        "postal_code",
+        "category__name",
     ]
-    search_fields = ["title", "description", "brand", "city", "district", "state", "category__name"]
     ordering_fields = ["created_at", "price", "views_count", "quantity_available"]
     ordering = ["-created_at"]
 
     def get_permissions(self):
-        if self.action in ("list", "retrieve", "categories", "featured"):
+        if self.action in ("list", "retrieve", "categories", "featured", "locations"):
             return [permissions.AllowAny()]
         if self.action == "moderate":
             return [permissions.IsAuthenticated(), IsPlatformAdmin()]
         if self.action in ("create", "mine"):
             return [permissions.IsAuthenticated(), IsNotSuspended()]
         return [permissions.IsAuthenticated(), IsNotSuspended(), IsResourceOwnerOrReadOnly()]
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        ref = parse_coordinates(
+            self.request.query_params.get("lat"),
+            self.request.query_params.get("lng"),
+        )
+        if ref:
+            context["reference_coords"] = ref
+        return context
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        ref = parse_coordinates(
+            request.query_params.get("lat"),
+            request.query_params.get("lng"),
+        )
+        max_dist_raw = request.query_params.get("max_distance_km")
+        ordering_param = request.query_params.get("ordering", "")
+
+        max_dist = None
+        if max_dist_raw not in (None, ""):
+            try:
+                max_dist = float(max_dist_raw)
+                if max_dist < 0:
+                    max_dist = None
+            except ValueError:
+                max_dist = None
+
+        # Use real Haversine distance sorting/filtering only when valid coordinates are provided.
+        if ref and (max_dist is not None or ordering_param == "distance"):
+            items = []
+            for obj in queryset:
+                if obj.latitude is not None and obj.longitude is not None:
+                    dist = haversine_km(ref[0], ref[1], float(obj.latitude), float(obj.longitude))
+                    obj._distance_km = dist
+                    if max_dist is None or dist <= max_dist:
+                        items.append(obj)
+                elif max_dist is None:
+                    obj._distance_km = None
+                    items.append(obj)
+
+            if ordering_param == "distance":
+                items.sort(key=lambda r: (r._distance_km is None, r._distance_km if r._distance_km is not None else float("inf")))
+
+            page = self.paginate_queryset(items)
+            if page is not None:
+                serializer = self.get_serializer(page, many=True)
+                return self.get_paginated_response(serializer.data)
+            return Response(self.get_serializer(items, many=True).data)
+
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        return Response(self.get_serializer(queryset, many=True).data)
 
     def get_serializer_class(self):
         if self.action in ("create", "update", "partial_update"):
@@ -155,6 +213,27 @@ class ResourceViewSet(viewsets.ModelViewSet):
             .order_by("display_order", "name")
         )
         return Response(ResourceCategorySerializer(qs, many=True).data)
+
+    @action(detail=False, methods=["get"], url_path="locations")
+    def locations(self, request):
+        """Return distinct cities and states that currently have approved available resources."""
+        active_qs = Resource.objects.filter(
+            listing_status=Resource.ListingStatus.APPROVED,
+            availability_status=Resource.AvailabilityStatus.AVAILABLE,
+        )
+        cities = list(
+            active_qs.exclude(city="")
+            .values("city", "state")
+            .annotate(count=Count("id"))
+            .order_by("-count", "city")[:50]
+        )
+        states = list(
+            active_qs.exclude(state="")
+            .values("state")
+            .annotate(count=Count("id"))
+            .order_by("-count", "state")
+        )
+        return Response({"cities": cities, "states": states})
 
     @action(detail=False, methods=["get"], url_path="featured")
     def featured(self, request):

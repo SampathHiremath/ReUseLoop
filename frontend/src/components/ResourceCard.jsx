@@ -7,8 +7,8 @@ export default function ResourceCard({ resource }) {
   const locationText = [resource.city, resource.state].filter(Boolean).join(', ');
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#CFE0D5] bg-white transition hover:-translate-y-0.5 hover:shadow-md">
-      <Link to={`/resources/${resource.id}`} className="relative block aspect-[4/3] overflow-hidden bg-[#E6EFE9]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-sage-border bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+      <Link to={`/resources/${resource.id}`} className="relative block aspect-4/3 overflow-hidden bg-sage">
         {resource.primary_image ? (
           <img
             src={resource.primary_image}
@@ -17,7 +17,7 @@ export default function ResourceCard({ resource }) {
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[#2E7D5B]/70">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-emerald-brand/70">
             <Package className="h-10 w-10" />
             <span className="text-xs font-medium">No photo uploaded</span>
           </div>
@@ -29,48 +29,53 @@ export default function ResourceCard({ resource }) {
         >
           {resource.sharing_type_display}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-[#12372A] px-2.5 py-1 text-[11px] font-bold text-[#84CC16] shadow-sm">
+        <span className="absolute right-3 top-3 rounded-full bg-forest px-2.5 py-1 text-[11px] font-bold text-lime-brand shadow-sm">
           {priceLabel}
         </span>
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#5B6B63]">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-muted">
           <span className="truncate">{resource.category_name}</span>
-          <span className="shrink-0 rounded-md bg-[#F6F8F5] px-2 py-0.5 text-[#1F2924]">
+          <span className="shrink-0 rounded-md bg-canvas px-2 py-0.5 text-charcoal">
             {resource.condition_display}
           </span>
         </div>
 
         <Link to={`/resources/${resource.id}`} className="mt-2">
-          <h3 className="line-clamp-1 text-base font-bold text-[#12372A] group-hover:text-[#2E7D5B]">
+          <h3 className="line-clamp-1 text-base font-bold text-forest group-hover:text-emerald-brand">
             {resource.title}
           </h3>
         </Link>
 
-        <div className="mt-2 space-y-1 text-xs text-[#5B6B63]">
+        <div className="mt-2 space-y-1 text-xs text-muted">
           <p className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#2E7D5B]" />
-            <span className="truncate">{locationText || 'Location provided upon request'}</span>
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-brand" />
+            <span className="truncate">
+              {locationText || 'Location provided upon request'}
+              {resource.distance_km !== null && resource.distance_km !== undefined
+                ? ` • ${resource.distance_km} km away`
+                : ''}
+            </span>
           </p>
           <p className="flex items-center gap-1.5">
-            <Package className="h-3.5 w-3.5 shrink-0 text-[#2E7D5B]" />
+            <Package className="h-3.5 w-3.5 shrink-0 text-emerald-brand" />
             <span>
               {resource.quantity_available} {resource.unit} available
             </span>
           </p>
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-[#E6EFE9] pt-3.5 text-xs">
-          <span className="flex items-center gap-1 truncate text-[#5B6B63]">
+        <div className="mt-auto flex items-center justify-between border-t border-sage pt-3.5 text-xs">
+          <span className="flex items-center gap-1 truncate text-muted">
             {resource.organization_name || resource.provider_name}
             {resource.organization_verified && (
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#2E7D5B]" title="Verified Organization" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-brand" title="Verified Organization" />
             )}
           </span>
           <Link
             to={`/resources/${resource.id}`}
-            className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#12372A] hover:text-[#2E7D5B]"
+            className="inline-flex shrink-0 items-center gap-1 font-semibold text-forest hover:text-emerald-brand"
           >
             View
             <ArrowRight className="h-3.5 w-3.5" />

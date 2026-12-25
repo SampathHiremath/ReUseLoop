@@ -42,14 +42,14 @@ export default function MyResourcesPage() {
     <main className="mx-auto max-w-6xl px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#12372A]">My Resources</h1>
-          <p className="text-sm text-[#5B6B63]">
+          <h1 className="text-2xl font-bold text-forest">My Resources</h1>
+          <p className="text-sm text-muted">
             Manage your listed unused resources, photos, stock quantities, and availability.
           </p>
         </div>
         <Link
           to="/resources/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1B4D3A]"
+          className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-light"
         >
           <Plus className="h-4 w-4" />
           Add Resource
@@ -63,29 +63,29 @@ export default function MyResourcesPage() {
       )}
 
       {loading ? (
-        <div className="flex min-h-[240px] items-center justify-center gap-2 text-sm text-[#5B6B63]">
-          <RefreshCw className="h-4 w-4 animate-spin text-[#2E7D5B]" />
+        <div className="flex min-h-[240px] items-center justify-center gap-2 text-sm text-muted">
+          <RefreshCw className="h-4 w-4 animate-spin text-emerald-brand" />
           Loading your inventory...
         </div>
       ) : items.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-[#CFE0D5] bg-white p-14 text-center">
-          <Package className="mx-auto h-10 w-10 text-[#2E7D5B]" />
-          <h2 className="mt-3 text-lg font-bold text-[#12372A]">No resources listed yet</h2>
-          <p className="mt-1 text-sm text-[#5B6B63]">
+        <div className="mt-6 rounded-2xl border border-dashed border-sage-border bg-white p-14 text-center">
+          <Package className="mx-auto h-10 w-10 text-emerald-brand" />
+          <h2 className="mt-3 text-lg font-bold text-forest">No resources listed yet</h2>
+          <p className="mt-1 text-sm text-muted">
             Share unused items, tools, books, furniture, or surplus materials to help others reuse them.
           </p>
           <Link
             to="/resources/new"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#12372A] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-2.5 text-sm font-semibold text-white"
           >
             <Plus className="h-4 w-4" />
             Create First Listing
           </Link>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-[#CFE0D5] bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-[#E6EFE9] text-left text-sm">
-            <thead className="bg-[#F6F8F5] text-xs font-semibold uppercase tracking-wide text-[#5B6B63]">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-sage-border bg-white shadow-sm">
+          <table className="min-w-full divide-y divide-sage text-left text-sm">
+            <thead className="bg-canvas text-xs font-semibold uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3.5">Resource</th>
                 <th className="px-4 py-3.5">Sharing</th>
@@ -95,16 +95,16 @@ export default function MyResourcesPage() {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6EFE9]">
+            <tbody className="divide-y divide-sage">
               {items.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F6F8F5]/60">
+                <tr key={item.id} className="hover:bg-canvas/60">
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">
-                      <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-[#E6EFE9]">
+                      <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-sage">
                         {item.primary_image ? (
                           <img src={item.primary_image} alt="" className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-[#2E7D5B]">
+                          <div className="flex h-full w-full items-center justify-center text-emerald-brand">
                             <Package className="h-4 w-4" />
                           </div>
                         )}
@@ -112,19 +112,19 @@ export default function MyResourcesPage() {
                       <div>
                         <Link
                           to={`/resources/${item.id}`}
-                          className="font-semibold text-[#12372A] hover:underline"
+                          className="font-semibold text-forest hover:underline"
                         >
                           {item.title}
                         </Link>
-                        <p className="text-xs text-[#5B6B63]">{item.category_name}</p>
+                        <p className="text-xs text-muted">{item.category_name}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-xs">
-                    <p className="font-medium text-[#1F2924]">{item.sharing_type_display}</p>
-                    <p className="text-[#2E7D5B]">{formatPriceLabel(item)}</p>
+                    <p className="font-medium text-charcoal">{item.sharing_type_display}</p>
+                    <p className="text-emerald-brand">{formatPriceLabel(item)}</p>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#1F2924]">
+                  <td className="px-4 py-3.5 text-xs text-charcoal">
                     {item.quantity_available} / {item.quantity_total} {item.unit}
                   </td>
                   <td className="px-4 py-3.5">
@@ -141,14 +141,14 @@ export default function MyResourcesPage() {
                     <div className="inline-flex items-center gap-1">
                       <Link
                         to={`/resources/${item.id}`}
-                        className="rounded-lg p-1.5 text-[#5B6B63] hover:bg-[#E6EFE9] hover:text-[#12372A]"
+                        className="rounded-lg p-1.5 text-muted hover:bg-sage hover:text-forest"
                         title="View"
                       >
                         <Eye className="h-4 w-4" />
                       </Link>
                       <Link
                         to={`/resources/${item.id}/edit`}
-                        className="rounded-lg p-1.5 text-[#5B6B63] hover:bg-[#E6EFE9] hover:text-[#12372A]"
+                        className="rounded-lg p-1.5 text-muted hover:bg-sage hover:text-forest"
                         title="Edit"
                       >
                         <Edit3 className="h-4 w-4" />

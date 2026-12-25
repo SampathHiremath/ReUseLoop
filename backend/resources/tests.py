@@ -209,3 +209,152 @@ class ResourceManagementTests(APITestCase):
         del_url = reverse("resource-delete-image", kwargs={"pk": res_id, "image_id": first_img_id})
         self.assertEqual(self.client.delete(del_url).status_code, status.HTTP_204_NO_CONTENT)
         self.assertTrue(Resource.objects.get(pk=res_id).images.filter(is_primary=True).exists())
+
+
+class ResourceDiscoveryAndLocationTests(APITestCase):
+    """Phase 4 tests for advanced filtering, Haversine sorting, and coordinate privacy."""
+
+    def setUp(self):
+        self.cat = ResourceCategory.objects.create(name="Electronics", icon_name="Cpu")
+        self.provider = User.objects.create_user(
+            email="geo_provider@example.com",
+            full_name="Geo Provider",
+            password="StrongPassword!99",
+            role=User.Role.PROVIDER,
+        )
+        UserProfile.objects.create(user=self.provider, city="Bengaluru", state="Karnataka")
+        self.list_url = reverse("resource-list")
+
+        # Near Bengaluru MG Road (~0 km from 12.9716, 77.5946)
+        self.near = Resource.objects.create(
+            provider=self.provider,
+            category=self.cat,
+            title="Free Arduino Uno Kits",
+            description="Unused microcontroller kits.",
+            quantity_total=15,
+            quantity_available=15,
+            condition="like_new",
+            sharing_type="free_donation",
+            price=Decimal("0.00"),
+            city="Bengaluru",
+            district="Bengaluru Urban",
+            state="Karnataka",
+            postal_code="560001",
+            latitude=Decimal("12.975432"),
+            longitude=Decimal("77.598765"),
+            show_exact_address=False,
+        )
+        # Mysuru (~128 km from Bengaluru)
+        self.far = Resource.objects.create(
+            provider=self.provider,
+            category=self.cat,
+            title="Projector Rental",
+            description="HD classroom projector.",
+            quantity_total=3,
+            quantity_available=3,
+            condition="good",
+            sharing_type="rental",
+            price=Decimal("400.00"),
+            price_unit="per_day",
+            city="Mysuru",
+            district="Mysuru",
+            state="Karnataka",
+            postal_code="570001",
+            latitude=Decimal("12.295810"),
+            longitude=Decimal("76.639381"),
+            show_exact_address=True,
+        )
+        # Listing without coordinates
+        self.no_coords = Resource.objects.create(
+            provider=self.provider,
+            category=self.cat,
+            title="Spare Ethernet Cables",
+            description="Box of Cat6 patch cables.",
+            quantity_total=40,
+            quantity_available=40,
+            condition="used",
+            sharing_type="transfer",
+            price=Decimal("120.00"),
+            city="Pune",
+            state="Maharashtra",
+            postal_code="411001",
+        )
+
+    def test_price_quantity_and_location_filters(self):
+        # is_free=true
+        free_res = self.client.get(self.list_url, {"is_free": "true"})
+        self.assertEqual(free_res.data["count"], 1)
+        self.assertEqual(free_res.data["results"][0]["id"], self.near.id)
+
+        # min_price / max_price
+        price_res = self.client.get(self.list_url, {"min_price": "100", "max_price": "200"})
+        self.assertEqual(price_res.data["count"], 1)
+        self.assertEqual(price_res.data["results"][0]["id"], self.no_coords.id)
+
+        # min_quantity
+        qty_res = self.client.get(self.list_url, {"min_quantity": "20"})
+        self.assertEqual(qty_res.data["count"], 1)
+        self.assertEqual(qty_res.data["results"][0]["id"], self.no_coords.id)
+
+        # postal_code prefix & state filter
+        pin_res = self.client.get(self.list_url, {"postal_code": "570", "state": "Karnataka"})
+        self.assertEqual(pin_res.data["count"], 1)
+        self.assertEqual(pin_res.data["results"][0]["id"], self.far.id)
+
+    def test_distance_sorting_radius_and_coordinate_privacy(self):
+        # Sort by distance from Bengaluru center
+        res = self.client.get(
+            self.list_url,
+            {"lat": "12.9716", "lng": "77.5946", "ordering": "distance"},
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        ids = [item["id"] for item in res.data["results"]]
+        # Near first, far second, no-coords last
+        self.assertEqual(ids, [self.near.id, self.far.id, self.no_coords.id])
+        self.assertLess(res.data["results"][0]["distance_km"], 5.0)
+        self.assertGreater(res.data["results"][1]["distance_km"], 100.0)
+        self.assertIsNone(res.data["results"][2]["distance_km"])
+
+        # Public coordinate privacy rounding on `near` (show_exact_address=False)
+        near_public = res.data["results"][0]
+        self.assertTrue(near_public["is_location_approximate"])
+        self.assertEqual(near_public["latitude"], "12.98")
+        self.assertEqual(near_public["longitude"], "77.60")
+
+        # Owner still sees exact coordinates on detail
+        self.client.force_authenticate(user=self.provider)
+        detail_res = self.client.get(reverse("resource-detail", kwargs={"pk": self.near.id}))
+        self.assertEqual(detail_res.data["latitude"], "12.975432")
+
+        # Radius filter excludes far & no-coord items
+        self.client.force_authenticate(user=None)
+        radius_res = self.client.get(
+            self.list_url,
+            {"lat": "12.9716", "lng": "77.5946", "max_distance_km": "25"},
+        )
+        self.assertEqual(radius_res.data["count"], 1)
+        self.assertEqual(radius_res.data["results"][0]["id"], self.near.id)
+
+    def test_locations_endpoint_and_coordinate_validation(self):
+        loc_res = self.client.get(reverse("resource-locations"))
+        self.assertEqual(loc_res.status_code, status.HTTP_200_OK)
+        city_names = {c["city"] for c in loc_res.data["cities"]}
+        self.assertEqual(city_names, {"Bengaluru", "Mysuru", "Pune"})
+
+        # Reject single latitude without longitude
+        self.client.force_authenticate(user=self.provider)
+        bad_coords = self.client.post(
+            self.list_url,
+            {
+                "category": self.cat.id,
+                "title": "Bad Coords Item",
+                "description": "Missing longitude.",
+                "quantity_total": 1,
+                "city": "Bengaluru",
+                "state": "Karnataka",
+                "latitude": "12.97",
+            },
+            format="json",
+        )
+        self.assertEqual(bad_coords.status_code, status.HTTP_400_BAD_REQUEST)
+

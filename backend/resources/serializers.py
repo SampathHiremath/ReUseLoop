@@ -8,6 +8,7 @@ from rest_framework import serializers
 from accounts.validators import validate_image_file
 from organizations.models import Organization
 from organizations.permissions import is_org_member
+from resources.geo import approximate_coordinate, haversine_km
 from resources.models import MAX_IMAGES_PER_RESOURCE, Resource, ResourceImage
 
 
@@ -53,6 +54,10 @@ class ResourceListSerializer(serializers.ModelSerializer):
     )
     primary_image = serializers.SerializerMethodField()
     is_free = serializers.BooleanField(read_only=True)
+    latitude = serializers.SerializerMethodField()
+    longitude = serializers.SerializerMethodField()
+    is_location_approximate = serializers.SerializerMethodField()
+    distance_km = serializers.SerializerMethodField()
 
     class Meta:
         model = Resource
@@ -78,6 +83,11 @@ class ResourceListSerializer(serializers.ModelSerializer):
             "city",
             "district",
             "state",
+            "postal_code",
+            "latitude",
+            "longitude",
+            "is_location_approximate",
+            "distance_km",
             "availability_status",
             "availability_status_display",
             "listing_status",
@@ -93,6 +103,45 @@ class ResourceListSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def _can_see_exact_location(self, obj) -> bool:
+        if obj.show_exact_address:
+            return True
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        return bool(
+            user
+            and user.is_authenticated
+            and (user.is_platform_admin or user.id == obj.provider_id)
+        )
+
+    def get_latitude(self, obj) -> str | None:
+        if obj.latitude is None:
+            return None
+        if self._can_see_exact_location(obj):
+            return str(obj.latitude)
+        return approximate_coordinate(obj.latitude)
+
+    def get_longitude(self, obj) -> str | None:
+        if obj.longitude is None:
+            return None
+        if self._can_see_exact_location(obj):
+            return str(obj.longitude)
+        return approximate_coordinate(obj.longitude)
+
+    def get_is_location_approximate(self, obj) -> bool:
+        if obj.latitude is None or obj.longitude is None:
+            return False
+        return not obj.show_exact_address
+
+    def get_distance_km(self, obj) -> float | None:
+        precomputed = getattr(obj, "_distance_km", None)
+        if precomputed is not None:
+            return precomputed
+        ref = self.context.get("reference_coords")
+        if not ref or obj.latitude is None or obj.longitude is None:
+            return None
+        return haversine_km(ref[0], ref[1], float(obj.latitude), float(obj.longitude))
 
     def get_primary_image(self, obj) -> str | None:
         images = list(obj.images.all())
@@ -119,9 +168,6 @@ class ResourceDetailSerializer(ResourceListSerializer):
         fields = ResourceListSerializer.Meta.fields + (
             "description",
             "location",
-            "postal_code",
-            "latitude",
-            "longitude",
             "show_exact_address",
             "moderation_note",
             "images",
@@ -242,6 +288,17 @@ class ResourceCreateUpdateSerializer(serializers.ModelSerializer):
                 )
         elif instance is None:
             attrs["quantity_available"] = qty_total
+
+        lat = attrs.get("latitude", instance.latitude if instance else None)
+        lng = attrs.get("longitude", instance.longitude if instance else None)
+        if (lat is None) != (lng is None):
+            raise serializers.ValidationError(
+                {"latitude": "Provide both latitude and longitude together, or leave both empty."}
+            )
+        if lat is not None and not (-90 <= float(lat) <= 90):
+            raise serializers.ValidationError({"latitude": "Latitude must be between -90 and 90."})
+        if lng is not None and not (-180 <= float(lng) <= 180):
+            raise serializers.ValidationError({"longitude": "Longitude must be between -180 and 180."})
 
         return attrs
 
