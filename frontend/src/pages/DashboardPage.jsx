@@ -130,15 +130,27 @@ export default function DashboardPage() {
           </p>
         </Link>
         <Link
-          to="/resources"
+          to="/recommended"
           className="rounded-2xl border border-sage-border bg-white p-6 transition hover:border-emerald-brand hover:shadow-sm"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage text-emerald-brand">
             <Sparkles className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-forest">Explore Marketplace</h3>
+          <h3 className="mt-4 text-base font-bold text-forest">Smart Matches</h3>
           <p className="mt-1 text-sm text-muted">
-            Browse reusable items across 12 categories and filter by condition, sharing type, and price.
+            View 100-point rule-based recommendations and matching open requests for your listings.
+          </p>
+        </Link>
+        <Link
+          to="/requests"
+          className="rounded-2xl border border-sage-border bg-white p-6 transition hover:border-emerald-brand hover:shadow-sm"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage text-emerald-brand">
+            <ArrowRight className="h-5 w-5" />
+          </div>
+          <h3 className="mt-4 text-base font-bold text-forest">Request Board</h3>
+          <p className="mt-1 text-sm text-muted">
+            Post what you need or offer your available resources directly to community requests.
           </p>
         </Link>
       </section>

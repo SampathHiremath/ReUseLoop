@@ -10,7 +10,10 @@ import MyResourcesPage from './pages/MyResourcesPage';
 import NotFoundPage from './pages/NotFoundPage';
 import OrganizationPage from './pages/OrganizationPage';
 import ProfilePage from './pages/ProfilePage';
+import RecommendedPage from './pages/RecommendedPage';
 import RegisterPage from './pages/RegisterPage';
+import RequestBoardPage from './pages/RequestBoardPage';
+import RequestFormPage from './pages/RequestFormPage';
 import ResourceDetailPage from './pages/ResourceDetailPage';
 import ResourceFormPage from './pages/ResourceFormPage';
 
@@ -42,6 +45,23 @@ export default function App() {
               }
             />
             <Route path="/resources/:id" element={<ResourceDetailPage />} />
+            <Route path="/requests" element={<RequestBoardPage />} />
+            <Route
+              path="/requests/new"
+              element={
+                <ProtectedRoute>
+                  <RequestFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recommended"
+              element={
+                <ProtectedRoute>
+                  <RecommendedPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/my-resources"
               element={

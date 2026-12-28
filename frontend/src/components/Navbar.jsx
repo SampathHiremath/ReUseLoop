@@ -3,11 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
   Compass,
+  HandHeart,
   LayoutDashboard,
   Leaf,
   LogOut,
   Menu,
   Package,
+  Sparkles,
   User,
   X,
 } from 'lucide-react';
@@ -64,8 +66,22 @@ export default function Navbar() {
             <Compass className="h-4 w-4" />
             Explore
           </Link>
+          <Link
+            to="/requests"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/requests')}`}
+          >
+            <HandHeart className="h-4 w-4" />
+            Requests
+          </Link>
           {isAuthenticated ? (
             <>
+              <Link
+                to="/recommended"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/recommended')}`}
+              >
+                <Sparkles className="h-4 w-4" />
+                Matches
+              </Link>
               <Link
                 to="/my-resources"
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/my-resources')}`}
@@ -144,8 +160,14 @@ export default function Navbar() {
             <Link to="/resources" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
               Explore Resources
             </Link>
+            <Link to="/requests" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
+              Request Board
+            </Link>
             {isAuthenticated ? (
               <>
+                <Link to="/recommended" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
+                  Smart Matches
+                </Link>
                 <Link to="/my-resources" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
                   My Resources
                 </Link>
