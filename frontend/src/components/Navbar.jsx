@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Repeat,
   Sparkles,
   User,
   X,
@@ -81,6 +82,13 @@ export default function Navbar() {
               >
                 <Sparkles className="h-4 w-4" />
                 Matches
+              </Link>
+              <Link
+                to="/exchanges"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${isActive('/exchanges')}`}
+              >
+                <Repeat className="h-4 w-4" />
+                Exchanges
               </Link>
               <Link
                 to="/my-resources"
@@ -167,6 +175,9 @@ export default function Navbar() {
               <>
                 <Link to="/recommended" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
                   Smart Matches
+                </Link>
+                <Link to="/exchanges" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
+                  Exchanges
                 </Link>
                 <Link to="/my-resources" onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-sage">
                   My Resources

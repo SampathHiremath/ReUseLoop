@@ -24,7 +24,9 @@ urlpatterns = [
     # Phase 5: Resource Request Board & Intelligent Matching Engine
     path("api/requests/", include("resource_requests.urls")),
     path("api/matching/", include("matching.urls")),
-    # Phase 6+: Exchanges, Wishlist, Reviews, Notifications, Analytics, Reports
+    # Phase 6: Exchange Workflows & Transactional Reservations
+    path("api/exchanges/", include("exchanges.urls")),
+    # Phase 7+: Wishlist, Reviews, Notifications, Analytics, Reports
 ]
 
 if settings.DEBUG:

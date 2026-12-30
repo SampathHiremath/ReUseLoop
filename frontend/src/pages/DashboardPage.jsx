@@ -142,15 +142,15 @@ export default function DashboardPage() {
           </p>
         </Link>
         <Link
-          to="/requests"
+          to="/exchanges"
           className="rounded-2xl border border-sage-border bg-white p-6 transition hover:border-emerald-brand hover:shadow-sm"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage text-emerald-brand">
             <ArrowRight className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-forest">Request Board</h3>
+          <h3 className="mt-4 text-base font-bold text-forest">Exchanges &amp; Returns</h3>
           <p className="mt-1 text-sm text-muted">
-            Post what you need or offer your available resources directly to community requests.
+            Accept or reject requests, reserve stock safely, track handovers, and confirm returns.
           </p>
         </Link>
       </section>

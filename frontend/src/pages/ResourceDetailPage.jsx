@@ -8,11 +8,14 @@ import {
   MapPin,
   Package,
   RefreshCw,
+  Send,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { extractApiError } from '../api/client';
+import { createExchange } from '../api/exchanges';
 import { deleteResource, fetchResourceDetail } from '../api/resources';
+import { useAuth } from '../context/AuthContext';
 import {
   formatPriceLabel,
   getSharingBadgeClass,
@@ -22,12 +25,21 @@ import {
 export default function ResourceDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const [resource, setResource] = useState(null);
   const [activeImage, setActiveImage] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
+
+  // Request exchange form state
+  const [reqQty, setReqQty] = useState(1);
+  const [reqPurpose, setReqPurpose] = useState('');
+  const [pickupDate, setPickupDate] = useState('');
+  const [returnDate, setReturnDate] = useState('');
+  const [requesting, setRequesting] = useState(false);
+  const [reqError, setReqError] = useState('');
 
   useEffect(() => {
     setLoading(true);
@@ -42,6 +54,27 @@ export default function ResourceDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function handleRequestExchange(e) {
+    e.preventDefault();
+    setRequesting(true);
+    setReqError('');
+    try {
+      const created = await createExchange({
+        resource: resource.id,
+        quantity: Number(reqQty),
+        exchange_type: resource.sharing_type,
+        purpose: reqPurpose.trim(),
+        expected_pickup_date: pickupDate || null,
+        expected_return_date: returnDate || null,
+      });
+      navigate(`/exchanges/${created.id}`);
+    } catch (err) {
+      setReqError(extractApiError(err, 'Could not submit exchange request.'));
+    } finally {
+      setRequesting(false);
+    }
+  }
 
   async function handleDelete() {
     if (!window.confirm('Are you sure you want to delete this resource listing?')) return;
@@ -225,10 +258,87 @@ export default function ResourceDetailPage() {
                   Delete
                 </button>
               </div>
-            ) : (
-              <div className="mt-6 rounded-xl bg-sage p-3.5 text-center text-xs font-medium text-forest">
-                Exchange requests &amp; reservations will be enabled in Phase 6.
+            ) : !isAuthenticated ? (
+              <Link
+                to="/login"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-light"
+              >
+                Sign In to Request This Resource
+              </Link>
+            ) : resource.availability_status !== 'available' || resource.quantity_available < 1 ? (
+              <div className="mt-6 rounded-xl bg-amber-50 p-3.5 text-center text-xs font-medium text-amber-800">
+                This resource is currently unavailable or fully reserved.
               </div>
+            ) : (
+              <form onSubmit={handleRequestExchange} className="mt-6 space-y-3 border-t border-sage pt-5">
+                <h2 className="text-sm font-bold text-forest">Request This Resource</h2>
+                {reqError && (
+                  <p className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">
+                    {reqError}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal">Quantity *</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max={resource.quantity_available}
+                      value={reqQty}
+                      onChange={(e) => setReqQty(e.target.value)}
+                      required
+                      className="mt-1 w-full rounded-xl border border-sage-border bg-canvas px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal">Pickup Date</label>
+                    <input
+                      type="date"
+                      value={pickupDate}
+                      onChange={(e) => setPickupDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-sage-border bg-canvas px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                </div>
+                {(resource.sharing_type === 'borrow' || resource.sharing_type === 'rental') && (
+                  <div>
+                    <label className="block text-xs font-medium text-charcoal">
+                      Expected Return Date *
+                    </label>
+                    <input
+                      type="date"
+                      value={returnDate}
+                      onChange={(e) => setReturnDate(e.target.value)}
+                      required
+                      className="mt-1 w-full rounded-xl border border-sage-border bg-canvas px-3 py-2 text-sm outline-none"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-medium text-charcoal">
+                    Why do you need this? *
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={reqPurpose}
+                    onChange={(e) => setReqPurpose(e.target.value)}
+                    required
+                    placeholder="Briefly explain your intended reuse..."
+                    className="mt-1 w-full rounded-xl border border-sage-border bg-canvas px-3 py-2 text-sm outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={requesting}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-sm font-semibold text-white hover:bg-forest-light disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" />
+                  {requesting ? 'Submitting Request...' : 'Submit Exchange Request'}
+                </button>
+                <p className="text-[11px] text-muted">
+                  Final rental or transfer fees are calculated securely on the backend.
+                </p>
+              </form>
             )}
           </div>
 

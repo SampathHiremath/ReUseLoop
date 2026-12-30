@@ -3,6 +3,8 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import DashboardPage from './pages/DashboardPage';
+import ExchangeDetailPage from './pages/ExchangeDetailPage';
+import ExchangesPage from './pages/ExchangesPage';
 import ExploreResourcesPage from './pages/ExploreResourcesPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -59,6 +61,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RecommendedPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/exchanges"
+              element={
+                <ProtectedRoute>
+                  <ExchangesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/exchanges/:id"
+              element={
+                <ProtectedRoute>
+                  <ExchangeDetailPage />
                 </ProtectedRoute>
               }
             />
